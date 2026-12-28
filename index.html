@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A bright little corner filled with rainbows, flowers, cats, and saved love notes just for Angel.">
+  <title>For Angel — Little Notes &amp; Rainbows</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%8C%88%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="brighten.css">
+</head>
+
+<body>
+  <div class="page-shell">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="brand-link" href="index.html">
+        <span aria-hidden="true">🌈</span>
+        <span>Angel</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link is-active" href="index.html">Notes</a>
+        <a class="nav-link is-cta" href="write.html">Write a note</a>
+      </div>
+    </nav>
+
+    <main>
+      <header class="hero">
+        <div class="rainbow-stage" aria-hidden="true">
+          <div class="rainbow"></div>
+          <span class="rainbow-cloud rainbow-cloud--left"></span>
+          <span class="rainbow-cloud rainbow-cloud--right"></span>
+        </div>
+
+        <h1>Hello, <span>Angel</span> <span class="cat-hero" role="button" tabindex="0" aria-label="Tap the cat for a wiggle">🐈</span></h1>
+        <p class="hero-lead">A bright little place full of rainbows, flowers, cats, and every sweet note saved just for you. 💌</p>
+        <div id="cat-whisper" class="cat-prompt" aria-live="polite">Tap the cat for a tiny hello</div>
+
+        <div class="hero-actions">
+          <a class="btn" href="#notes-section">Read notes 🌸</a>
+          <button id="surprise-btn" class="btn-soft" type="button" hidden>Surprise note ✨</button>
+          <a class="btn btn-ghost" href="write.html">Write a note 💛</a>
+        </div>
+      </header>
+
+      <section id="notes-section" class="notes-section" aria-labelledby="notes-heading">
+        <div class="section-header">
+          <h2 id="notes-heading">Saved love notes 🌷</h2>
+          <p class="section-subtitle">Newest notes float right to the top, and nothing ever gets replaced.</p>
+          <div id="notes-count" class="notes-meta" aria-live="polite"></div>
+        </div>
+
+        <div id="notes-list" class="notes-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      Made with warmth, flowers, and a pair of peeking cats. 🐱😸
+    </footer>
+  </div>
+
+  <!-- Surprise note dialog -->
+  <div id="spotlight-overlay" class="spotlight-overlay" role="dialog" aria-modal="true" aria-labelledby="spotlight-title" aria-hidden="true">
+    <div class="spotlight-dialog">
+      <div id="spotlight-flower" class="spotlight-flower" aria-hidden="true">🌸</div>
+      <h2 id="spotlight-title">A little note for you</h2>
+      <p id="spotlight-text" class="spotlight-text"></p>
+      <small id="spotlight-date" class="spotlight-date"></small>
+      <div class="spotlight-actions">
+        <button id="spotlight-another" class="btn-soft" type="button">Pick another ✨</button>
+        <button id="spotlight-close" class="btn-ghost" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="messages.js"></script>
+  <script src="notes.js"></script>
+  <script src="decor.js"></script>
+</body>
+</html>

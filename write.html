@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Write and save a new note for Angel, review all saved notes, and download messages.js to publish them.">
+  <title>Write to Angel</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%8C%88%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="brighten.css">
+</head>
+
+<body>
+  <div class="page-shell page-shell--narrow">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="brand-link" href="index.html">
+        <span aria-hidden="true">🌈</span>
+        <span>Angel</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="index.html">Notes</a>
+        <a class="nav-link is-active" href="write.html">Write a note</a>
+      </div>
+    </nav>
+
+    <main>
+      <header class="hero">
+        <div class="rainbow-stage" aria-hidden="true">
+          <div class="rainbow"></div>
+          <span class="rainbow-cloud rainbow-cloud--left"></span>
+          <span class="rainbow-cloud rainbow-cloud--right"></span>
+        </div>
+
+        <h1>Write something for <span>Angel</span> <span class="cat-hero" role="button" tabindex="0" aria-label="Tap the cat for a wiggle">🐈</span></h1>
+        <p class="hero-lead">Every note is saved right away. Nothing gets replaced. 💌</p>
+        <div id="cat-whisper" class="cat-prompt" aria-live="polite">Tap the cat for a tiny hello</div>
+      </header>
+
+      <section class="panel-card" aria-labelledby="composer-heading">
+        <h2 id="composer-heading" class="sr-only">Write a new note</h2>
+        <form id="note-form">
+          <label class="composer-label" for="note-text">Your note</label>
+          <textarea id="note-text" placeholder="Today I was thinking about you because..."></textarea>
+
+          <div class="form-footer">
+            <span id="char-count" class="form-hint">0 characters</span>
+            <div class="form-actions">
+              <button id="save-note-btn" type="submit">Save note 💛</button>
+            </div>
+          </div>
+
+          <p id="note-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="notes-section" aria-labelledby="history-heading">
+        <div class="section-header">
+          <h2 id="history-heading">All my notes 🌷</h2>
+          <div id="history-count" class="notes-meta" aria-live="polite"></div>
+        </div>
+        <div id="history" class="notes-grid"></div>
+      </section>
+
+      <section class="share-card" aria-labelledby="share-heading">
+        <h2 id="share-heading">Share them with Angel 🌈</h2>
+        <p class="tip">New notes are saved in <strong>this browser only</strong>. To put them on the site Angel opens, download a fresh <b>messages.js</b> and replace the old one in your site folder.</p>
+
+        <div class="share-steps" aria-label="How to publish notes">
+          <div class="share-step">
+            <strong>1. Write &amp; save</strong>
+            Add as many notes as you like above. They stay safe in your browser.
+          </div>
+          <div class="share-step">
+            <strong>2. Download file</strong>
+            Click the button below to save an updated <code>messages.js</code> file.
+          </div>
+          <div class="share-step">
+            <strong>3. Replace &amp; share</strong>
+            Swap it into your site folder so Angel sees every note too.
+          </div>
+        </div>
+
+        <button id="download-btn" class="soft" type="button">Download messages.js 💌</button>
+      </section>
+
+      <a class="back" href="index.html">← Back to home</a>
+    </main>
+
+    <footer class="site-footer">
+      Everything written here stays gentle, safe, and ready for Angel.
+    </footer>
+  </div>
+
+  <script src="messages.js"></script>
+  <script src="notes.js"></script>
+  <script src="decor.js"></script>
+</body>
+</html>

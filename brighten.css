@@ -1,0 +1,153 @@
+/* ============================================================
+   brighten.css  -  rainbows, flowers and cats
+   Add it AFTER your main stylesheet:
+   <link rel="stylesheet" href="brighten.css">
+   ============================================================ */
+
+:root {
+  --sky-top: #bfe6ff;     /* soft morning sky */
+  --sky-bottom: #fff1f6;  /* blush pink */
+  --plum: #4a2c5a;        /* dark text colour */
+  --pink: #ff8fb1;
+  --sun: #ffb703;
+}
+
+/* ---------- Light, lively page ---------- */
+body.bright {
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+  background-attachment: fixed;
+  color: var(--plum);
+}
+body.bright h1,
+body.bright h2,
+body.bright h3 { color: var(--plum); }
+body.bright h1 span { color: var(--pink); }
+
+/* ---------- Rainbow (pure CSS, no image) ---------- */
+.rainbow {
+  width: min(320px, 76vw);
+  aspect-ratio: 2 / 1;
+  margin: 0 auto 0.25rem;
+  background: radial-gradient(
+    circle at 50% 100%,
+    transparent 0 36%,
+    #b388ff 36% 44%,
+    #7aa2ff 44% 52%,
+    #6fd6a0 52% 60%,
+    #ffe066 60% 68%,
+    #ffb066 68% 76%,
+    #ff7a8a 76% 84%,
+    transparent 84%
+  );
+  border-radius: 999px 999px 0 0;
+  animation: rainbow-in 1.4s ease-out both;
+}
+@keyframes rainbow-in {
+  from { opacity: 0; transform: scale(0.88); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- Floating flowers and petals (made by decor.js) ---------- */
+#petals {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.petal {
+  position: absolute;
+  top: -10%;
+  animation-name: float-down;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes float-down {
+  0%   { transform: translateY(0) rotate(0deg);      opacity: 0; }
+  10%  { opacity: 0.85; }
+  100% { transform: translateY(115vh) rotate(360deg); opacity: 0.85; }
+}
+
+/* ---------- Cute cats ---------- */
+.cat-corner {
+  position: fixed;
+  bottom: 0;
+  font-size: 3rem;
+  z-index: 2;
+  pointer-events: none;
+  animation: cat-bob 2.5s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgba(74, 44, 90, 0.14));
+}
+.cat-corner.left  { left: 10px; }
+.cat-corner.right { right: 10px; animation-delay: 1.2s; }
+
+@media (max-width: 600px) {
+  .cat-corner {
+    font-size: 2.15rem;
+  }
+  .cat-corner.left  { left: 6px; }
+  .cat-corner.right { right: 6px; }
+}
+
+@keyframes cat-bob {
+  0%, 100% { transform: translateY(8px); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* Tap a cat (the little one in the hero) and it wiggles */
+.cat-hero {
+  display: inline-block;
+  font-size: 0.92em;
+  cursor: pointer;
+  user-select: none;
+  vertical-align: middle;
+  transition: transform 0.2s ease;
+}
+.cat-hero:hover { transform: scale(1.12); }
+.cat-hero.wiggle { animation: wiggle 0.5s; }
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25%      { transform: rotate(-18deg) scale(1.2); }
+  75%      { transform: rotate(18deg) scale(1.2); }
+}
+
+/* ---------- Love notes ---------- */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+  gap: 1.15rem;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: left;
+}
+.note {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 20px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 8px 22px rgba(74, 44, 90, 0.1);
+  animation: pop-in 0.5s ease-out both;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.note:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(74, 44, 90, 0.14);
+}
+.note:nth-child(3n+1) { border-color: #ffc2d6; }
+.note:nth-child(3n+2) { border-color: #ffe066; }
+.note:nth-child(3n)   { border-color: #b8e6c9; }
+.note p   { white-space: pre-wrap; margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+.note small { opacity: 0.72; font-weight: 600; }
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+.notes-empty { opacity: 0.75; font-style: italic; }
