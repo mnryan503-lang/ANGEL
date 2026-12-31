@@ -1,7 +1,7 @@
 /* ============================================================
    messages.js  -  the notes that are PUBLISHED for Angel to see.
-   write.html can create a fresh copy of this file for you
-   (the "Download messages.js" button). Replace this file with it.
+   The Keeper's Desk (write.html) can publish a fresh copy of this
+   file directly to GitHub (or download it as a backup).
    ============================================================ */
 const PUBLISHED_MESSAGES = [
   {
@@ -11,12 +11,12 @@ const PUBLISHED_MESSAGES = [
   },
   {
     "id": 1798449000000,
-    "text": "I couldn't hand you a whole garden or shrink a rainbow into your pocket, so I left a few flowers and two tiny cats here instead. Still not enough, honestly.",
+    "text": "I couldn't hand you a whole garden all at once, so I pressed a few flowers and kept some quiet letters here instead. Still not enough, honestly.",
     "date": "2026-12-28T07:10:00.000Z"
   },
   {
     "id": 1798449600000,
-    "text": "Official reminder: tap the cat at the top at least once today, drink some water, and remember that somebody out here thinks you're pretty wonderful.",
+    "text": "Official reminder: unseal a surprise note at least once today, drink some water, and remember that somebody out here thinks you're pretty wonderful.",
     "date": "2026-12-28T07:20:00.000Z"
   },
   {

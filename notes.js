@@ -1,17 +1,66 @@
 /* ============================================================
-   notes.js  -  save love notes and show them
+   notes.js  -  love notes, surprise letter & owner passcode lock
    ------------------------------------------------------------
-   HOW IT WORKS
-   - Notes are kept in "localStorage": a small storage space
-     inside YOUR browser. It survives refreshing and closing.
-   - Each note is an object:  { id, text, date }
-   - Notes are never replaced: a new note is ADDED to the list.
+   - Notes live in localStorage ("angelNotes") merged with
+     PUBLISHED_MESSAGES from messages.js.
+   - Public home page is read-only (no open writer CTA).
+   - Owner Studio (write.html) is protected by a passcode gate
+     whose hash can be changed anytime inside Keeper Settings.
    ============================================================ */
 
 const STORAGE_KEY = "angelNotes";
-const NOTE_FLOWERS = ["🌸", "🌼", "🌷", "🌺", "🌻", "💮"];
+const PASSCODE_STORAGE_KEY = "angelKeeperPassHash";
+const SESSION_UNLOCK_KEY = "angelKeeperUnlocked";
+const DEFAULT_PASSCODE = "angel";
 
-/* ---------- Read and save ---------- */
+const NOTE_FLOWERS = [
+  "🪻", "🌹", "🌷", "🌻", "🌼", "🌺", "🪷", "🌸", "💐", "💮"
+];
+
+/* ---------- Passcode hash helper (works on http & file://) ---------- */
+function simpleHash(str) {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return "h-" + (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+}
+
+function getStoredPassHash() {
+  try {
+    return localStorage.getItem(PASSCODE_STORAGE_KEY) || simpleHash(DEFAULT_PASSCODE);
+  } catch (e) {
+    return simpleHash(DEFAULT_PASSCODE);
+  }
+}
+
+function setStoredPasscode(newCode) {
+  localStorage.setItem(PASSCODE_STORAGE_KEY, simpleHash(newCode));
+}
+
+function isKeeperUnlocked() {
+  try {
+    return sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
+function setKeeperUnlocked(flag) {
+  try {
+    if (flag) sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
+    else sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+  } catch (e) {
+    // ignore storage errors
+  }
+}
+
+/* ---------- Read and save notes ---------- */
 function getPublishedNotes() {
   return typeof PUBLISHED_MESSAGES !== "undefined" && Array.isArray(PUBLISHED_MESSAGES)
     ? PUBLISHED_MESSAGES
@@ -31,14 +80,26 @@ function saveLocalNotes(notes) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
 }
 
-function addNote(text) {
+function addNote(text, flower) {
   const notes = getLocalNotes();
   notes.push({
-    id: Date.now(),                 // a unique number from the clock
+    id: Date.now(),
     text: text,
-    date: new Date().toISOString()  // when it was written
+    date: new Date().toISOString(),
+    flower: flower || NOTE_FLOWERS[Math.floor(Math.random() * NOTE_FLOWERS.length)]
   });
   saveLocalNotes(notes);
+}
+
+function updateLocalNote(id, newText, newFlower) {
+  const updated = getLocalNotes().map(function (note) {
+    if (note.id !== id) return note;
+    return Object.assign({}, note, {
+      text: newText,
+      flower: newFlower || note.flower
+    });
+  });
+  saveLocalNotes(updated);
 }
 
 function deleteLocalNote(id) {
@@ -48,19 +109,13 @@ function deleteLocalNote(id) {
   saveLocalNotes(remaining);
 }
 
-/* ---------- Put saved + published notes together ---------- */
 function getAllNotes() {
-  const published = getPublishedNotes();
-  const all = [...published];
-
-  // add local notes that are not already published (same id)
+  const all = [...getPublishedNotes()];
   getLocalNotes().forEach(function (note) {
     if (!all.some(function (n) { return n.id === note.id; })) {
       all.push(note);
     }
   });
-
-  // newest first
   return all.sort(function (a, b) { return b.id - a.id; });
 }
 
@@ -70,10 +125,12 @@ function isPublishedNote(id) {
   });
 }
 
-/* ---------- Helpers ---------- */
+/* ---------- Formatting helpers ---------- */
 function formatDate(iso) {
   return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric", month: "long", year: "numeric"
+    day: "numeric",
+    month: "long",
+    year: "numeric"
   });
 }
 
@@ -83,11 +140,12 @@ function formatNoteCount(count) {
   return count + " notes saved";
 }
 
-function pickFlower(index) {
+function pickFlower(note, index) {
+  if (note && note.flower) return note.flower;
   return NOTE_FLOWERS[index % NOTE_FLOWERS.length];
 }
 
-/* ---------- Show notes on the page ---------- */
+/* ---------- Render notes ---------- */
 function renderNotes(container, limit, options) {
   const opts = options || {};
   let notes = getAllNotes();
@@ -102,23 +160,13 @@ function renderNotes(container, limit, options) {
     const emoji = document.createElement("div");
     emoji.className = "notes-empty-emoji";
     emoji.setAttribute("aria-hidden", "true");
-    emoji.textContent = "💌";
+    emoji.textContent = "🪻";
 
     const message = document.createElement("p");
-    message.className = "notes-empty";
-    message.textContent = opts.emptyText || "No notes yet. The first one is coming soon 💌";
+    message.textContent = opts.emptyText || "No notes yet — the first letter is on its way.";
 
     empty.appendChild(emoji);
     empty.appendChild(message);
-
-    if (opts.showWriteCta) {
-      const cta = document.createElement("a");
-      cta.className = "btn";
-      cta.href = "write.html";
-      cta.textContent = "Write the first note ✨";
-      empty.appendChild(cta);
-    }
-
     container.appendChild(empty);
     return;
   }
@@ -127,7 +175,7 @@ function renderNotes(container, limit, options) {
     const published = isPublishedNote(note.id);
     const card = document.createElement("article");
     card.className = "note";
-    card.style.animationDelay = Math.min(index * 0.06, 0.45) + "s";
+    card.style.animationDelay = Math.min(index * 0.05, 0.4) + "s";
 
     const header = document.createElement("div");
     header.className = "note-header";
@@ -135,7 +183,7 @@ function renderNotes(container, limit, options) {
     const flower = document.createElement("span");
     flower.className = "note-flower";
     flower.setAttribute("aria-hidden", "true");
-    flower.textContent = pickFlower(index);
+    flower.textContent = pickFlower(note, index);
     header.appendChild(flower);
 
     if (opts.showManagement) {
@@ -146,19 +194,34 @@ function renderNotes(container, limit, options) {
     }
 
     const p = document.createElement("p");
-    p.textContent = note.text;       // textContent keeps things safe
+    p.textContent = note.text;
 
     const footer = document.createElement("div");
     footer.className = "note-footer";
 
     const date = document.createElement("small");
+    date.className = "note-date";
     date.textContent = formatDate(note.date);
     footer.appendChild(date);
 
     if (opts.showManagement && !published) {
+      const actions = document.createElement("div");
+      actions.className = "note-card-actions";
+
+      if (typeof opts.onEdit === "function") {
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "note-action-btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", function () {
+          opts.onEdit(note);
+        });
+        actions.appendChild(editBtn);
+      }
+
       const delBtn = document.createElement("button");
       delBtn.type = "button";
-      delBtn.className = "note-delete-btn";
+      delBtn.className = "note-action-btn is-danger";
       delBtn.textContent = "Delete";
       delBtn.setAttribute("aria-label", "Delete this local note");
 
@@ -168,7 +231,7 @@ function renderNotes(container, limit, options) {
       delBtn.addEventListener("click", function () {
         if (!armed) {
           armed = true;
-          delBtn.textContent = "Tap again";
+          delBtn.textContent = "Confirm";
           delBtn.classList.add("is-confirm");
           timer = setTimeout(function () {
             armed = false;
@@ -182,7 +245,8 @@ function renderNotes(container, limit, options) {
         if (typeof opts.onChange === "function") opts.onChange();
       });
 
-      footer.appendChild(delBtn);
+      actions.appendChild(delBtn);
+      footer.appendChild(actions);
     }
 
     card.appendChild(header);
@@ -192,21 +256,25 @@ function renderNotes(container, limit, options) {
   });
 }
 
-/* ---------- Download notes as messages.js ---------- */
-function downloadMessagesFile() {
+/* ---------- Build & download messages.js ---------- */
+function buildMessagesFileContent() {
   const header =
     "/* ============================================================\n" +
     "   messages.js  -  the notes that are PUBLISHED for Angel to see.\n" +
-    "   write.html can create a fresh copy of this file for you\n" +
-    "   (the \"Download messages.js\" button). Replace this file with it.\n" +
+    "   The Keeper's Desk (write.html) can publish a fresh copy of this\n" +
+    "   file directly to GitHub (or download it as a backup).\n" +
     "   ============================================================ */\n";
 
-  const content =
+  return (
     header +
     "const PUBLISHED_MESSAGES = " +
     JSON.stringify(getAllNotes().reverse(), null, 2) +
-    ";\n";
+    ";\n"
+  );
+}
 
+function downloadMessagesFile() {
+  const content = buildMessagesFileContent();
   const blob = new Blob([content], { type: "text/javascript" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
@@ -215,7 +283,7 @@ function downloadMessagesFile() {
   URL.revokeObjectURL(link.href);
 }
 
-/* ---------- Home page wiring ---------- */
+/* ---------- Home page wiring (read-only + surprise note) ---------- */
 const homeList = document.getElementById("notes-list");
 if (homeList) {
   const countEl = document.getElementById("notes-count");
@@ -231,18 +299,11 @@ if (homeList) {
   function refreshHome() {
     const allNotes = getAllNotes();
     renderNotes(homeList, null, {
-      showWriteCta: true,
-      emptyText: "No notes yet. The first one is coming soon 💌"
+      emptyText: "No notes yet — the first letter is on its way."
     });
-    if (countEl) {
-      countEl.textContent = formatNoteCount(allNotes.length);
-    }
-    if (surpriseBtn) {
-      surpriseBtn.hidden = allNotes.length === 0;
-    }
-    if (spotlightAnother) {
-      spotlightAnother.hidden = allNotes.length < 2;
-    }
+    if (countEl) countEl.textContent = formatNoteCount(allNotes.length);
+    if (surpriseBtn) surpriseBtn.hidden = allNotes.length === 0;
+    if (spotlightAnother) spotlightAnother.hidden = allNotes.length < 2;
   }
 
   function showRandomNote() {
@@ -256,7 +317,7 @@ if (homeList) {
     const chosen = pool[Math.floor(Math.random() * pool.length)];
     lastNoteId = chosen.id;
 
-    spotlightFlower.textContent = pickFlower(Math.floor(Math.random() * NOTE_FLOWERS.length));
+    spotlightFlower.textContent = pickFlower(chosen, Math.floor(Math.random() * NOTE_FLOWERS.length));
     spotlightText.textContent = chosen.text;
     spotlightDate.textContent = formatDate(chosen.date);
 
@@ -274,15 +335,9 @@ if (homeList) {
 
   refreshHome();
 
-  if (surpriseBtn) {
-    surpriseBtn.addEventListener("click", showRandomNote);
-  }
-  if (spotlightAnother) {
-    spotlightAnother.addEventListener("click", showRandomNote);
-  }
-  if (spotlightClose) {
-    spotlightClose.addEventListener("click", closeSpotlight);
-  }
+  if (surpriseBtn) surpriseBtn.addEventListener("click", showRandomNote);
+  if (spotlightAnother) spotlightAnother.addEventListener("click", showRandomNote);
+  if (spotlightClose) spotlightClose.addEventListener("click", closeSpotlight);
   if (overlay) {
     overlay.addEventListener("click", function (event) {
       if (event.target === overlay) closeSpotlight();
@@ -295,7 +350,94 @@ if (homeList) {
   }
 }
 
-/* ---------- Write page wiring ---------- */
+/* ---------- Owner Studio (write.html) lock screen & notes desk ---------- */
+const lockScreen = document.getElementById("lock-screen");
+const studioShell = document.getElementById("studio-shell");
+
+if (lockScreen && studioShell) {
+  const lockForm = document.getElementById("lock-form");
+  const lockInput = document.getElementById("lock-input");
+  const lockError = document.getElementById("lock-error");
+  const lockNowBtn = document.getElementById("lock-now-btn");
+
+  function syncLockState() {
+    const unlocked = isKeeperUnlocked();
+    lockScreen.hidden = unlocked;
+    studioShell.hidden = !unlocked;
+    if (!unlocked && lockInput) {
+      lockInput.value = "";
+      lockInput.focus();
+    }
+  }
+
+  lockForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const attempt = (lockInput.value || "").trim();
+    if (!attempt) {
+      lockError.textContent = "Please enter your keeper passcode.";
+      return;
+    }
+    if (simpleHash(attempt) === getStoredPassHash()) {
+      lockError.textContent = "";
+      setKeeperUnlocked(true);
+      syncLockState();
+    } else {
+      lockError.textContent = "That passcode didn't match — try again.";
+      lockInput.select();
+    }
+  });
+
+  if (lockNowBtn) {
+    lockNowBtn.addEventListener("click", function () {
+      setKeeperUnlocked(false);
+      syncLockState();
+    });
+  }
+
+  // Studio tab switching
+  const tabBtns = document.querySelectorAll(".studio-tab");
+  const panels = document.querySelectorAll(".studio-panel");
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const target = btn.getAttribute("data-tab");
+      tabBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+      panels.forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== target; });
+    });
+  });
+
+  // Passcode change form
+  const passForm = document.getElementById("passcode-form");
+  if (passForm) {
+    const newPassInput = document.getElementById("new-passcode-input");
+    const confirmPassInput = document.getElementById("confirm-passcode-input");
+    const passStatus = document.getElementById("passcode-status");
+
+    passForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const val = (newPassInput.value || "").trim();
+      const confirm = (confirmPassInput.value || "").trim();
+      if (val.length < 3) {
+        passStatus.classList.add("is-error");
+        passStatus.textContent = "Use at least 3 characters for your passcode.";
+        return;
+      }
+      if (val !== confirm) {
+        passStatus.classList.add("is-error");
+        passStatus.textContent = "Passcodes don't match yet.";
+        return;
+      }
+      setStoredPasscode(val);
+      newPassInput.value = "";
+      confirmPassInput.value = "";
+      passStatus.classList.remove("is-error");
+      passStatus.textContent = "Passcode updated for this browser.";
+    });
+  }
+
+  syncLockState();
+}
+
+/* ---------- Notes composer inside Owner Studio ---------- */
 const form = document.getElementById("note-form");
 if (form) {
   const box = document.getElementById("note-text");
@@ -304,6 +446,37 @@ if (form) {
   const historyCount = document.getElementById("history-count");
   const charCount = document.getElementById("char-count");
   const downloadBtn = document.getElementById("download-btn");
+  const saveBtn = document.getElementById("save-note-btn");
+  const cancelEditBtn = document.getElementById("cancel-edit-btn");
+  const flowerPicker = document.getElementById("flower-picker");
+
+  let selectedFlower = NOTE_FLOWERS[0];
+  let editingNoteId = null;
+
+  if (flowerPicker) {
+    NOTE_FLOWERS.forEach(function (em, idx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "flower-choice" + (idx === 0 ? " is-selected" : "");
+      btn.textContent = em;
+      btn.setAttribute("aria-label", "Choose flower " + em);
+      btn.addEventListener("click", function () {
+        selectedFlower = em;
+        flowerPicker.querySelectorAll(".flower-choice").forEach(function (b) {
+          b.classList.toggle("is-selected", b === btn);
+        });
+      });
+      flowerPicker.appendChild(btn);
+    });
+  }
+
+  function setSelectedFlower(em) {
+    selectedFlower = em || NOTE_FLOWERS[0];
+    if (!flowerPicker) return;
+    flowerPicker.querySelectorAll(".flower-choice").forEach(function (b) {
+      b.classList.toggle("is-selected", b.textContent === selectedFlower);
+    });
+  }
 
   function updateCharCount() {
     if (!charCount) return;
@@ -311,11 +484,29 @@ if (form) {
     charCount.textContent = len === 1 ? "1 character" : len + " characters";
   }
 
+  function resetComposer() {
+    editingNoteId = null;
+    box.value = "";
+    if (saveBtn) saveBtn.textContent = "Save note";
+    if (cancelEditBtn) cancelEditBtn.hidden = true;
+    updateCharCount();
+  }
+
   function refreshHistory() {
     const allNotes = getAllNotes();
     renderNotes(history, null, {
       showManagement: true,
-      emptyText: "Nothing saved yet — write your first sweet note above 🌷",
+      emptyText: "Nothing saved yet — write your first note above.",
+      onEdit: function (note) {
+        editingNoteId = note.id;
+        box.value = note.text;
+        setSelectedFlower(note.flower || NOTE_FLOWERS[0]);
+        if (saveBtn) saveBtn.textContent = "Update note";
+        if (cancelEditBtn) cancelEditBtn.hidden = false;
+        updateCharCount();
+        box.focus();
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+      },
       onChange: function () {
         status.classList.remove("is-error");
         status.textContent = "Note removed.";
@@ -326,20 +517,23 @@ if (form) {
       const localOnly = allNotes.filter(function (note) { return !isPublishedNote(note.id); }).length;
       const base = formatNoteCount(allNotes.length);
       historyCount.textContent = localOnly > 0
-        ? base + " · " + localOnly + " waiting to export"
+        ? base + " · " + localOnly + " waiting to publish"
         : base;
     }
-    if (downloadBtn) {
-      downloadBtn.disabled = allNotes.length === 0;
-      downloadBtn.style.opacity = allNotes.length === 0 ? "0.65" : "";
-    }
+    if (downloadBtn) downloadBtn.disabled = allNotes.length === 0;
+  }
+
+  if (cancelEditBtn) {
+    cancelEditBtn.addEventListener("click", function () {
+      resetComposer();
+      status.textContent = "";
+    });
   }
 
   updateCharCount();
   refreshHistory();
 
   box.addEventListener("input", updateCharCount);
-
   box.addEventListener("keydown", function (event) {
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
       form.requestSubmit();
@@ -347,25 +541,64 @@ if (form) {
   });
 
   form.addEventListener("submit", function (event) {
-    event.preventDefault();            // stop the page reloading
+    event.preventDefault();
     const text = box.value.trim();
-    if (text === "") {
+    if (!text) {
       status.classList.add("is-error");
-      status.textContent = "Write something first 💛";
+      status.textContent = "Write a note before saving.";
       box.focus();
       return;
     }
-    addNote(text);
-    box.value = "";                    // clear the box
-    updateCharCount();
-    status.classList.remove("is-error");
-    status.textContent = "Saved! ✨";
+
+    if (editingNoteId !== null) {
+      updateLocalNote(editingNoteId, text, selectedFlower);
+      status.classList.remove("is-error");
+      status.textContent = "Note updated!";
+    } else {
+      addNote(text, selectedFlower);
+      status.classList.remove("is-error");
+      status.textContent = "Saved to your drafts — download messages.js when ready to publish.";
+    }
+
+    resetComposer();
     refreshHistory();
   });
 
-  downloadBtn.addEventListener("click", function () {
-    downloadMessagesFile();
-    status.classList.remove("is-error");
-    status.textContent = "Downloaded messages.js — ready to share 🌈";
-  });
+  if (downloadBtn) {
+    downloadBtn.addEventListener("click", function () {
+      downloadMessagesFile();
+      status.classList.remove("is-error");
+      status.textContent = "Downloaded messages.js as a backup.";
+    });
+  }
+
+  const publishNotesBtn = document.getElementById("publish-notes-btn");
+  const publishNotesStatus = document.getElementById("publish-notes-status");
+  if (publishNotesBtn) {
+    publishNotesBtn.addEventListener("click", async function () {
+      if (!window.AngelPublisher) return;
+      publishNotesBtn.disabled = true;
+      const showMsg = function (msg, isErr) {
+        if (publishNotesStatus) {
+          publishNotesStatus.textContent = msg;
+          publishNotesStatus.classList.toggle("is-error", Boolean(isErr));
+        }
+        status.textContent = msg;
+        status.classList.toggle("is-error", Boolean(isErr));
+      };
+      showMsg("Publishing notes directly to GitHub...", false);
+      try {
+        await window.AngelPublisher.publishFile(
+          "messages.js",
+          buildMessagesFileContent(),
+          "Update Angel's notes from Keeper's Desk"
+        );
+        showMsg("Published! Angel's live site will update in a moment — no terminal needed.", false);
+      } catch (err) {
+        showMsg(err.message, true);
+      } finally {
+        publishNotesBtn.disabled = false;
+      }
+    });
+  }
 }

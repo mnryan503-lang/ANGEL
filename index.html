@@ -3,81 +3,150 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A bright little corner filled with rainbows, flowers, cats, and saved love notes just for Angel.">
-  <title>For Angel — Little Notes &amp; Rainbows</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%8C%88%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="A warm little keepsake corner filled with pressed flowers, saved notes, and an old-school photo and video album just for Angel.">
+  <title>For Angel — Notes &amp; Keepsake Album</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%AA%BB%3C/text%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="brighten.css">
 </head>
 
 <body>
   <div class="page-shell">
     <nav class="site-nav" aria-label="Primary navigation">
       <a class="brand-link" href="index.html">
-        <span aria-hidden="true">🌈</span>
+        <span class="brand-mark" aria-hidden="true">🪻</span>
         <span>Angel</span>
       </a>
       <div class="nav-links">
-        <a class="nav-link is-active" href="index.html">Notes</a>
-        <a class="nav-link is-cta" href="write.html">Write a note</a>
+        <a class="nav-link is-active" href="#top">Home</a>
+        <a class="nav-link" href="#notes-section">Notes</a>
+        <a class="nav-link" href="#album-section">Album</a>
       </div>
     </nav>
 
-    <main>
+    <main id="top">
+      <!-- Warm floral wreath hero -->
       <header class="hero">
-        <div class="rainbow-stage" aria-hidden="true">
-          <div class="rainbow"></div>
-          <span class="rainbow-cloud rainbow-cloud--left"></span>
-          <span class="rainbow-cloud rainbow-cloud--right"></span>
+        <div class="hero-wreath-frame">
+          <img
+            class="hero-wreath-img"
+            src="assets/hero-floral-wreath.jpg"
+            alt="Vintage botanical wreath of lavender, plum roses, cream tulips, sunflowers, daisies, hibiscus, and lotus blossoms"
+          >
+          <div class="hero-wreath-content">
+            <span class="hero-kicker">a warm little keepsake</span>
+            <h1>For <span>Angel</span></h1>
+          </div>
         </div>
 
-        <h1>Hello, <span>Angel</span> <span class="cat-hero" role="button" tabindex="0" aria-label="Tap the cat for a wiggle">🐈</span></h1>
-        <p class="hero-lead">A bright little place full of rainbows, flowers, cats, and every sweet note saved just for you. 💌</p>
-        <div id="cat-whisper" class="cat-prompt" aria-live="polite">Tap the cat for a tiny hello</div>
+        <p class="hero-lead">A quiet place gathered with flowers, saved letters, and an old-school album waiting for favorite photos and videos.</p>
+
+        <div class="hero-divider" aria-hidden="true">🌹</div>
 
         <div class="hero-actions">
-          <a class="btn" href="#notes-section">Read notes 🌸</a>
-          <button id="surprise-btn" class="btn-soft" type="button" hidden>Surprise note ✨</button>
-          <a class="btn btn-ghost" href="write.html">Write a note 💛</a>
+          <a class="btn" href="#notes-section">Read notes</a>
+          <button id="surprise-btn" class="btn-plum" type="button" hidden>Surprise note ✦</button>
+          <a class="btn btn-cream" href="#album-section">Open the album</a>
         </div>
       </header>
 
-      <section id="notes-section" class="notes-section" aria-labelledby="notes-heading">
+      <!-- Saved love notes section (read-only for visitors) -->
+      <section id="notes-section" class="content-section" aria-labelledby="notes-heading">
         <div class="section-header">
-          <h2 id="notes-heading">Saved love notes 🌷</h2>
-          <p class="section-subtitle">Newest notes float right to the top, and nothing ever gets replaced.</p>
-          <div id="notes-count" class="notes-meta" aria-live="polite"></div>
+          <p class="section-eyebrow">Saved Letters</p>
+          <h2 id="notes-heading">Words Kept <span class="accent-italic">for You</span></h2>
+          <p class="section-subtitle">Newest notes rest right at the top, preserved gently and never replaced.</p>
+          <div id="notes-count" class="meta-pill" aria-live="polite"></div>
         </div>
 
         <div id="notes-list" class="notes-grid"></div>
       </section>
+
+      <!-- Old-school photo & video album section -->
+      <section id="album-section" class="content-section" aria-labelledby="album-heading">
+        <div class="section-header">
+          <p class="section-eyebrow">Keepsake Scrapbook</p>
+          <h2 id="album-heading">Our <span class="accent-italic">Memory Album</span></h2>
+          <p class="section-subtitle">Photos and videos arranged like an old-school album. Tap any print to view it closer.</p>
+          <div id="album-count" class="meta-pill" aria-live="polite"></div>
+        </div>
+
+        <div id="album-book" class="album-book">
+          <div class="album-top-bar">
+            <div class="album-book-title">
+              <span class="album-book-label">Velvet Keepsake Edition</span>
+              <h3 id="album-page-title" class="album-page-title">Loading album...</h3>
+            </div>
+
+            <div class="album-controls">
+              <button id="album-prev" class="album-nav-btn" type="button" aria-label="Previous album page">‹</button>
+              <span id="album-page-indicator" class="album-page-indicator">1 / 1</span>
+              <button id="album-next" class="album-nav-btn" type="button" aria-label="Next album page">›</button>
+            </div>
+          </div>
+
+          <div class="album-spread">
+            <span id="album-sticker-tl" class="album-sticker album-sticker--tl" aria-hidden="true">🪻</span>
+            <span id="album-sticker-br" class="album-sticker album-sticker--br" aria-hidden="true">🌹</span>
+
+            <div class="album-spread-header">
+              <span id="album-spread-date" class="album-spread-date"></span>
+              <p id="album-spread-note" class="album-spread-note"></p>
+            </div>
+
+            <div id="collage-stage" class="collage-stage"></div>
+          </div>
+
+          <div id="album-page-dots" class="album-page-dots" role="navigation" aria-label="Album pages"></div>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
-      Made with warmth, flowers, and a pair of peeking cats. 🐱😸
+      <p>Made with warmth, pressed flowers, and quiet care — always for Angel. 🪻</p>
+      <a class="keeper-link" href="write.html" aria-label="Open owner-only Keeper's Desk">
+        <span aria-hidden="true">🔒</span>
+        <span>Keeper's desk</span>
+      </a>
     </footer>
   </div>
 
-  <!-- Surprise note dialog -->
+  <!-- Surprise note wax-sealed letter modal -->
   <div id="spotlight-overlay" class="spotlight-overlay" role="dialog" aria-modal="true" aria-labelledby="spotlight-title" aria-hidden="true">
     <div class="spotlight-dialog">
-      <div id="spotlight-flower" class="spotlight-flower" aria-hidden="true">🌸</div>
-      <h2 id="spotlight-title">A little note for you</h2>
+      <div id="spotlight-flower" class="wax-seal" aria-hidden="true">🪻</div>
+      <p class="section-eyebrow">Unsealed for you</p>
+      <h2 id="spotlight-title">A Little Note</h2>
       <p id="spotlight-text" class="spotlight-text"></p>
       <small id="spotlight-date" class="spotlight-date"></small>
       <div class="spotlight-actions">
-        <button id="spotlight-another" class="btn-soft" type="button">Pick another ✨</button>
-        <button id="spotlight-close" class="btn-ghost" type="button">Close</button>
+        <button id="spotlight-another" class="btn-plum" type="button">Pick another</button>
+        <button id="spotlight-close" class="btn-cream" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo & Video Lightbox -->
+  <div id="lightbox-overlay" class="lightbox-overlay" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" aria-hidden="true">
+    <div class="lightbox-card">
+      <div id="lightbox-media"></div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+      <p id="lightbox-meta" class="lightbox-meta"></p>
+      <div class="lightbox-bar">
+        <button id="lightbox-prev" class="btn-cream btn-sm" type="button" aria-label="Previous memory">← Prev</button>
+        <button id="lightbox-close" class="btn-sm" type="button">Close</button>
+        <button id="lightbox-next" class="btn-cream btn-sm" type="button" aria-label="Next memory">Next →</button>
       </div>
     </div>
   </div>
 
   <script src="messages.js"></script>
+  <script src="album.js"></script>
   <script src="notes.js"></script>
+  <script src="album-ui.js"></script>
   <script src="decor.js"></script>
 </body>
 </html>

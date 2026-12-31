@@ -3,100 +3,269 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Write and save a new note for Angel, review all saved notes, and download messages.js to publish them.">
-  <title>Write to Angel</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%8C%88%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Private Keeper's Desk for updating Angel's notes and old-school photo and video album.">
+  <title>Keeper's Desk — For Angel</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%AA%BB%3C/text%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="brighten.css">
 </head>
 
 <body>
-  <div class="page-shell page-shell--narrow">
+  <div class="page-shell page-shell--studio">
     <nav class="site-nav" aria-label="Primary navigation">
       <a class="brand-link" href="index.html">
-        <span aria-hidden="true">🌈</span>
+        <span class="brand-mark" aria-hidden="true">🪻</span>
         <span>Angel</span>
       </a>
       <div class="nav-links">
-        <a class="nav-link" href="index.html">Notes</a>
-        <a class="nav-link is-active" href="write.html">Write a note</a>
+        <a class="nav-link" href="index.html">← Back to keepsake</a>
       </div>
     </nav>
 
-    <main>
-      <header class="hero">
-        <div class="rainbow-stage" aria-hidden="true">
-          <div class="rainbow"></div>
-          <span class="rainbow-cloud rainbow-cloud--left"></span>
-          <span class="rainbow-cloud rainbow-cloud--right"></span>
-        </div>
+    <!-- Owner Passcode Gate -->
+    <section id="lock-screen" class="lock-screen" aria-labelledby="lock-heading">
+      <div class="lock-icon" aria-hidden="true">🔒</div>
+      <h1 id="lock-heading">Keeper's Desk</h1>
+      <p>This corner is reserved for updating Angel's notes and album pages. Enter your passcode to unlock.</p>
+      <form id="lock-form">
+        <label class="sr-only" for="lock-input">Passcode</label>
+        <input id="lock-input" class="lock-input" type="password" placeholder="Enter keeper passcode" autocomplete="current-password">
+        <button class="btn-plum" type="submit" style="width: 100%;">Unlock desk</button>
+        <div id="lock-error" class="lock-error" role="alert" aria-live="polite"></div>
+      </form>
+      <p class="lock-hint">Default passcode is <strong>angel</strong> (you can change it in Settings once unlocked).</p>
+    </section>
 
-        <h1>Write something for <span>Angel</span> <span class="cat-hero" role="button" tabindex="0" aria-label="Tap the cat for a wiggle">🐈</span></h1>
-        <p class="hero-lead">Every note is saved right away. Nothing gets replaced. 💌</p>
-        <div id="cat-whisper" class="cat-prompt" aria-live="polite">Tap the cat for a tiny hello</div>
+    <!-- Unlocked Private Workspace -->
+    <main id="studio-shell" hidden>
+      <header class="studio-header">
+        <div>
+          <p class="section-eyebrow">Private Studio</p>
+          <h1>Keeper's <span class="accent-italic">Desk</span></h1>
+        </div>
+        <button id="lock-now-btn" class="btn-cream btn-sm" type="button">🔒 Lock desk</button>
       </header>
 
-      <section class="panel-card" aria-labelledby="composer-heading">
-        <h2 id="composer-heading" class="sr-only">Write a new note</h2>
-        <form id="note-form">
-          <label class="composer-label" for="note-text">Your note</label>
-          <textarea id="note-text" placeholder="Today I was thinking about you because..."></textarea>
+      <div class="studio-tabs" role="tablist" aria-label="Studio sections">
+        <button class="studio-tab is-active" type="button" data-tab="notes" role="tab">Notes</button>
+        <button class="studio-tab" type="button" data-tab="album" role="tab">Photo &amp; Video Album</button>
+        <button class="studio-tab" type="button" data-tab="settings" role="tab">Settings &amp; Publish</button>
+      </div>
 
-          <div class="form-footer">
-            <span id="char-count" class="form-hint">0 characters</span>
-            <div class="form-actions">
-              <button id="save-note-btn" type="submit">Save note 💛</button>
+      <!-- TAB 1: NOTES -->
+      <section class="studio-panel" data-panel="notes" aria-labelledby="composer-heading">
+        <div class="panel-card">
+          <h2 id="composer-heading" style="margin-bottom: 1rem;">Write a Note</h2>
+          <form id="note-form">
+            <div class="field-group">
+              <span class="composer-label">Pressed flower emblem</span>
+              <div id="flower-picker" class="flower-picker" role="group" aria-label="Choose a flower emblem"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="composer-label" for="note-text">Your letter</label>
+              <textarea id="note-text" placeholder="Today I was thinking about you because..."></textarea>
+            </div>
+
+            <div class="form-footer">
+              <span id="char-count" class="form-hint">0 characters</span>
+              <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                <button id="cancel-edit-btn" class="btn-cream btn-sm" type="button" hidden>Cancel edit</button>
+                <button id="save-note-btn" type="submit">Save note</button>
+              </div>
+            </div>
+
+            <p id="note-status" class="status-msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="section-header" style="margin-top: 2rem;">
+          <h2>All Saved Notes</h2>
+          <div id="history-count" class="meta-pill" aria-live="polite"></div>
+        </div>
+        <div id="history" class="notes-grid"></div>
+
+        <div class="share-card">
+          <h3>Publish Your Notes</h3>
+          <p>Push your updated notes directly to GitHub so Angel sees them immediately — no terminal needed. (Or download <code>messages.js</code> as a backup.)</p>
+          <div class="share-actions" style="margin-top: 1.1rem;">
+            <button id="publish-notes-btn" class="btn-plum" type="button">Publish live to Angel</button>
+            <button id="download-btn" class="btn-cream" type="button">Download messages.js</button>
+          </div>
+          <p id="publish-notes-status" class="status-msg" style="color: var(--lavender-soft);" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- TAB 2: PHOTO & VIDEO ALBUM -->
+      <section class="studio-panel" data-panel="album" hidden aria-labelledby="album-builder-heading">
+        <div class="panel-card">
+          <h2 id="album-builder-heading" style="margin-bottom: 0.35rem;">Create an Album Page</h2>
+          <p class="form-hint" style="margin-bottom: 1.25rem;">Mix photos and videos into a vintage collage spread with Polaroid frames, photo corners, washi tape, or a 35mm film strip.</p>
+
+          <form id="album-form">
+            <div class="field-row">
+              <div>
+                <label class="composer-label" for="album-title-input">Page title</label>
+                <input id="album-title-input" type="text" placeholder="e.g. Golden Hour Walk">
+              </div>
+              <div>
+                <label class="composer-label" for="album-date-input">Date</label>
+                <input id="album-date-input" type="date">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div>
+                <label class="composer-label" for="album-layout-select">Collage layout</label>
+                <select id="album-layout-select">
+                  <option value="scatter">Scrapbook Scatter (tilted prints)</option>
+                  <option value="grid">Classic 2×2 Grid</option>
+                  <option value="trio">Trio Story (1 large + 2 stacked)</option>
+                  <option value="duo">Twin Duo (side-by-side)</option>
+                  <option value="filmstrip">35mm Film Strip</option>
+                </select>
+              </div>
+              <div>
+                <label class="composer-label" for="album-frame-select">Frame accent</label>
+                <select id="album-frame-select">
+                  <option value="polaroid">Polaroid Borders</option>
+                  <option value="corners">Vintage Photo Corners</option>
+                  <option value="tape">Washi Tape Strips</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="composer-label" for="album-note-input">Page margin note (optional)</label>
+              <input id="album-note-input" type="text" placeholder="A short memory or line for the top of this page...">
+            </div>
+
+            <div id="album-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload photos or videos">
+              <strong>Drop photos or short videos here</strong>
+              <span>or click to choose files · photos auto-resize neatly · videos under 3.5 MB embed directly</span>
+              <input id="album-file-input" type="file" accept="image/*,video/*" multiple hidden>
+            </div>
+
+            <div class="field-group" style="background: rgba(238, 230, 244, 0.45); padding: 1rem; border-radius: 14px; border: 1px solid rgba(57, 32, 74, 0.12);">
+              <span class="composer-label">Or link a larger video (from your <code>assets/</code> folder or URL)</span>
+              <div class="field-row" style="margin-bottom: 0.6rem;">
+                <input id="video-url-input" type="text" placeholder="assets/memories/clip.mp4 or https://...">
+                <input id="video-caption-input" type="text" placeholder="Video caption (optional)">
+              </div>
+              <button id="add-video-url-btn" class="btn-cream btn-sm" type="button">+ Add video to page</button>
+            </div>
+
+            <div id="draft-photos-list" class="draft-photos-list"></div>
+
+            <div class="form-footer">
+              <span class="form-hint">You can reorder items or add captions before saving.</span>
+              <button type="submit">Save album page</button>
+            </div>
+
+            <p id="album-status" class="status-msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="section-header" style="margin-top: 2rem;">
+          <h2>Album Pages</h2>
+        </div>
+        <div id="studio-album-list" class="studio-album-list"></div>
+
+        <div class="share-card">
+          <h3>Publish Your Album</h3>
+          <p>Push your new photo and video collage pages straight to GitHub — no terminal needed. (Or download <code>album.js</code> as a backup.)</p>
+          <div class="share-actions" style="margin-top: 1.1rem;">
+            <button id="publish-album-btn" class="btn-plum" type="button">Publish live to Angel</button>
+            <button id="download-album-btn" class="btn-cream" type="button">Download album.js</button>
+          </div>
+          <p id="publish-album-status" class="status-msg" style="color: var(--lavender-soft);" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- TAB 3: SETTINGS & PUBLISH GUIDE -->
+      <section class="studio-panel" data-panel="settings" hidden aria-labelledby="settings-heading">
+        <div class="panel-card">
+          <h2 id="settings-heading" style="margin-bottom: 0.4rem;">Change Keeper Passcode</h2>
+          <p class="form-hint" style="margin-bottom: 1.1rem;">Update the passcode stored in this browser. Default is <code>angel</code>.</p>
+          <form id="passcode-form">
+            <div class="field-row">
+              <div>
+                <label class="composer-label" for="new-passcode-input">New passcode</label>
+                <input id="new-passcode-input" type="password" placeholder="At least 3 characters">
+              </div>
+              <div>
+                <label class="composer-label" for="confirm-passcode-input">Confirm passcode</label>
+                <input id="confirm-passcode-input" type="password" placeholder="Type it again">
+              </div>
+            </div>
+            <button type="submit">Update passcode</button>
+            <p id="passcode-status" class="status-msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="share-card" style="margin-top: 0; margin-bottom: 1.8rem;">
+          <h3>Publish Without the Terminal (Owner Only)</h3>
+          <p>Connect your GitHub repository once so you can update Angel's notes and album straight from this browser. Your token is saved <strong>only in this browser</strong> — GitHub itself ensures nobody else can publish changes.</p>
+
+          <div class="share-steps">
+            <div class="share-step">
+              <strong>1. Create a token</strong>
+              Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" style="color: #fffaf3; text-decoration: underline;">GitHub fine-grained tokens</a>, choose only <code>mnryan503-lang/ANGEL</code>, and set <strong>Contents: Read and write</strong>.
+            </div>
+            <div class="share-step">
+              <strong>2. Paste it below</strong>
+              Save and click <strong>Test connection</strong>. It stays private on this device.
+            </div>
+            <div class="share-step">
+              <strong>3. Click Publish live</strong>
+              Whenever you add a note or album page, click <strong>Publish live to Angel</strong> — zero terminal needed.
             </div>
           </div>
 
-          <p id="note-status" role="status" aria-live="polite"></p>
-        </form>
-      </section>
-
-      <section class="notes-section" aria-labelledby="history-heading">
-        <div class="section-header">
-          <h2 id="history-heading">All my notes 🌷</h2>
-          <div id="history-count" class="notes-meta" aria-live="polite"></div>
-        </div>
-        <div id="history" class="notes-grid"></div>
-      </section>
-
-      <section class="share-card" aria-labelledby="share-heading">
-        <h2 id="share-heading">Share them with Angel 🌈</h2>
-        <p class="tip">New notes are saved in <strong>this browser only</strong>. To put them on the site Angel opens, download a fresh <b>messages.js</b> and replace the old one in your site folder.</p>
-
-        <div class="share-steps" aria-label="How to publish notes">
-          <div class="share-step">
-            <strong>1. Write &amp; save</strong>
-            Add as many notes as you like above. They stay safe in your browser.
-          </div>
-          <div class="share-step">
-            <strong>2. Download file</strong>
-            Click the button below to save an updated <code>messages.js</code> file.
-          </div>
-          <div class="share-step">
-            <strong>3. Replace &amp; share</strong>
-            Swap it into your site folder so Angel sees every note too.
-          </div>
+          <form id="github-config-form">
+            <div class="field-row">
+              <div>
+                <label class="composer-label" for="gh-repo-input" style="color: var(--cream-paper);">Repository</label>
+                <input id="gh-repo-input" type="text" value="mnryan503-lang/ANGEL" placeholder="owner/repo">
+              </div>
+              <div>
+                <label class="composer-label" for="gh-branch-input" style="color: var(--cream-paper);">Branch</label>
+                <input id="gh-branch-input" type="text" value="main" placeholder="main">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="composer-label" for="gh-token-input" style="color: var(--cream-paper);">Personal access token</label>
+              <input id="gh-token-input" type="password" placeholder="github_pat_..." autocomplete="off">
+            </div>
+            <div class="share-actions">
+              <button class="btn-plum" type="submit">Save connection</button>
+              <button id="gh-test-btn" class="btn-cream" type="button">Test connection</button>
+              <button id="gh-clear-btn" class="btn-cream" type="button">Disconnect</button>
+            </div>
+            <p id="gh-status" class="status-msg" style="color: var(--lavender-soft);" role="status" aria-live="polite"></p>
+          </form>
         </div>
 
-        <button id="download-btn" class="soft" type="button">Download messages.js 💌</button>
+        <div class="share-card">
+          <h3>Backup Option: Manual Export</h3>
+          <p>Even without connecting GitHub, you can always download fresh copies of <code>messages.js</code> or <code>album.js</code> from the tabs above and upload them in the GitHub web editor.</p>
+        </div>
       </section>
-
-      <a class="back" href="index.html">← Back to home</a>
     </main>
 
     <footer class="site-footer">
-      Everything written here stays gentle, safe, and ready for Angel.
+      <p>Keeper's Desk — private studio for Angel's keepsake. 🪻</p>
     </footer>
   </div>
 
   <script src="messages.js"></script>
+  <script src="album.js"></script>
+  <script src="publish.js"></script>
   <script src="notes.js"></script>
+  <script src="album-ui.js"></script>
   <script src="decor.js"></script>
 </body>
 </html>
