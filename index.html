@@ -53,16 +53,37 @@
         </div>
       </header>
 
-      <!-- Saved love notes section (read-only for visitors) -->
+      <!-- Saved love notes section (read-only day-by-day slideshow) -->
       <section id="notes-section" class="content-section" aria-labelledby="notes-heading">
         <div class="section-header">
           <p class="section-eyebrow">Saved Letters</p>
           <h2 id="notes-heading">Words Kept <span class="accent-italic">for You</span></h2>
-          <p class="section-subtitle">Newest notes rest right at the top, preserved gently and never replaced.</p>
-          <div id="notes-count" class="meta-pill" aria-live="polite"></div>
+          <p class="section-subtitle">Grouped by the day each note was published — flip through day by day or view them all at once.</p>
+          <div class="notes-toolbar">
+            <div id="notes-count" class="meta-pill" style="margin-top: 0;" aria-live="polite"></div>
+            <div class="notes-view-toggle" role="group" aria-label="Notes view mode">
+              <button id="notes-mode-slide" class="view-toggle-btn is-active" type="button" aria-pressed="true">Slideshow</button>
+              <button id="notes-mode-grid" class="view-toggle-btn" type="button" aria-pressed="false">View all</button>
+            </div>
+          </div>
         </div>
 
-        <div id="notes-list" class="notes-grid"></div>
+        <!-- Day-by-day slideshow -->
+        <div id="notes-slideshow" class="notes-slideshow" tabindex="0" aria-label="Notes slideshow by published day">
+          <div class="slideshow-bar">
+            <button id="slideshow-prev" class="slideshow-nav-btn" type="button" aria-label="Newer day">‹</button>
+            <div class="slideshow-day-meta">
+              <span id="slideshow-day-date" class="slideshow-day-date">—</span>
+              <span id="slideshow-counter" class="slideshow-counter" aria-live="polite">Day 1 of 1</span>
+            </div>
+            <button id="slideshow-next" class="slideshow-nav-btn" type="button" aria-label="Older day">›</button>
+          </div>
+          <div id="slideshow-stage" class="slideshow-stage"></div>
+          <div id="slideshow-dots" class="slideshow-dots" role="navigation" aria-label="Jump to day"></div>
+        </div>
+
+        <!-- Optional full grid view -->
+        <div id="notes-list" class="notes-grid" hidden></div>
       </section>
 
       <!-- Old-school photo & video album section -->

@@ -127,10 +127,36 @@ function isPublishedNote(id) {
 
 /* ---------- Formatting helpers ---------- */
 function formatDate(iso) {
-  return new Date(iso).toLocaleDateString("en-GB", {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return iso || "";
+  return d.toLocaleDateString("en-GB", {
+    weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric"
+  });
+}
+
+function getDayKey(iso) {
+  if (typeof iso === "string" && /^\d{4}-\d{2}-\d{2}/.test(iso)) {
+    return iso.slice(0, 10);
+  }
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "unknown";
+  return d.toISOString().slice(0, 10);
+}
+
+function groupNotesByDay(notes) {
+  const map = new Map();
+  notes.forEach(function (note) {
+    const key = getDayKey(note.date);
+    if (!map.has(key)) {
+      map.set(key, { dayKey: key, dateIso: note.date, notes: [] });
+    }
+    map.get(key).notes.push(note);
+  });
+  return Array.from(map.values()).sort(function (a, b) {
+    return b.dayKey.localeCompare(a.dayKey);
   });
 }
 
@@ -283,9 +309,10 @@ function downloadMessagesFile() {
   URL.revokeObjectURL(link.href);
 }
 
-/* ---------- Home page wiring (read-only + surprise note) ---------- */
+/* ---------- Home page wiring (day-by-day slideshow + view all + surprise note) ---------- */
 const homeList = document.getElementById("notes-list");
-if (homeList) {
+const slideshowRoot = document.getElementById("notes-slideshow");
+if (homeList || slideshowRoot) {
   const countEl = document.getElementById("notes-count");
   const surpriseBtn = document.getElementById("surprise-btn");
   const overlay = document.getElementById("spotlight-overlay");
@@ -294,14 +321,129 @@ if (homeList) {
   const spotlightDate = document.getElementById("spotlight-date");
   const spotlightAnother = document.getElementById("spotlight-another");
   const spotlightClose = document.getElementById("spotlight-close");
+
+  // Slideshow elements
+  const slideDateEl = document.getElementById("slideshow-day-date");
+  const slideCounterEl = document.getElementById("slideshow-counter");
+  const slideStageEl = document.getElementById("slideshow-stage");
+  const slideDotsEl = document.getElementById("slideshow-dots");
+  const slidePrevBtn = document.getElementById("slideshow-prev");
+  const slideNextBtn = document.getElementById("slideshow-next");
+  const modeSlideBtn = document.getElementById("notes-mode-slide");
+  const modeGridBtn = document.getElementById("notes-mode-grid");
+
   let lastNoteId = null;
+  let dayGroups = [];
+  let currentDayIdx = 0;
+
+  function renderSlideshowDots() {
+    if (!slideDotsEl) return;
+    slideDotsEl.innerHTML = "";
+    if (dayGroups.length <= 1) return;
+    dayGroups.forEach(function (group, idx) {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "slideshow-dot" + (idx === currentDayIdx ? " is-active" : "");
+      dot.setAttribute("aria-label", "Go to " + formatDate(group.dateIso));
+      dot.title = formatDate(group.dateIso);
+      dot.addEventListener("click", function () {
+        currentDayIdx = idx;
+        renderCurrentDaySlide();
+      });
+      slideDotsEl.appendChild(dot);
+    });
+  }
+
+  function renderCurrentDaySlide() {
+    if (!slideshowRoot || !slideStageEl) return;
+    if (dayGroups.length === 0) {
+      if (slideDateEl) slideDateEl.textContent = "Waiting for the first note";
+      if (slideCounterEl) slideCounterEl.textContent = "0 days";
+      slideStageEl.innerHTML = "";
+      const empty = document.createElement("div");
+      empty.className = "slideshow-card";
+      const p = document.createElement("p");
+      p.className = "slideshow-card-text";
+      p.textContent = "No notes yet — the first letter is on its way.";
+      empty.appendChild(p);
+      slideStageEl.appendChild(empty);
+      if (slidePrevBtn) slidePrevBtn.disabled = true;
+      if (slideNextBtn) slideNextBtn.disabled = true;
+      renderSlideshowDots();
+      return;
+    }
+
+    if (currentDayIdx >= dayGroups.length) currentDayIdx = 0;
+    if (currentDayIdx < 0) currentDayIdx = dayGroups.length - 1;
+
+    const group = dayGroups[currentDayIdx];
+    const totalDays = dayGroups.length;
+    const noteWord = group.notes.length === 1 ? "1 note" : group.notes.length + " notes";
+
+    if (slideDateEl) slideDateEl.textContent = formatDate(group.dateIso);
+    if (slideCounterEl) {
+      slideCounterEl.textContent = "Day " + (currentDayIdx + 1) + " of " + totalDays + " · " + noteWord;
+    }
+    if (slidePrevBtn) slidePrevBtn.disabled = totalDays < 2;
+    if (slideNextBtn) slideNextBtn.disabled = totalDays < 2;
+
+    slideStageEl.innerHTML = "";
+    group.notes.forEach(function (note, idx) {
+      const card = document.createElement("article");
+      card.className = "slideshow-card";
+      card.style.animationDelay = (idx * 0.06) + "s";
+
+      const flower = document.createElement("div");
+      flower.className = "slideshow-card-flower";
+      flower.setAttribute("aria-hidden", "true");
+      flower.textContent = pickFlower(note, currentDayIdx + idx);
+
+      const text = document.createElement("p");
+      text.className = "slideshow-card-text";
+      text.textContent = note.text;
+
+      const date = document.createElement("small");
+      date.className = "slideshow-card-date";
+      date.textContent = formatDate(note.date);
+
+      card.appendChild(flower);
+      card.appendChild(text);
+      card.appendChild(date);
+      slideStageEl.appendChild(card);
+    });
+
+    renderSlideshowDots();
+  }
+
+  function setNotesViewMode(mode) {
+    const isSlide = mode === "slide";
+    if (slideshowRoot) slideshowRoot.hidden = !isSlide;
+    if (homeList) homeList.hidden = isSlide;
+    if (modeSlideBtn) {
+      modeSlideBtn.classList.toggle("is-active", isSlide);
+      modeSlideBtn.setAttribute("aria-pressed", String(isSlide));
+    }
+    if (modeGridBtn) {
+      modeGridBtn.classList.toggle("is-active", !isSlide);
+      modeGridBtn.setAttribute("aria-pressed", String(!isSlide));
+    }
+  }
 
   function refreshHome() {
     const allNotes = getAllNotes();
-    renderNotes(homeList, null, {
-      emptyText: "No notes yet — the first letter is on its way."
-    });
-    if (countEl) countEl.textContent = formatNoteCount(allNotes.length);
+    dayGroups = groupNotesByDay(allNotes);
+
+    renderCurrentDaySlide();
+
+    if (homeList) {
+      renderNotes(homeList, null, {
+        emptyText: "No notes yet — the first letter is on its way."
+      });
+    }
+    if (countEl) {
+      const dayLabel = dayGroups.length === 1 ? "1 day" : dayGroups.length + " days";
+      countEl.textContent = formatNoteCount(allNotes.length) + " · " + dayLabel;
+    }
     if (surpriseBtn) surpriseBtn.hidden = allNotes.length === 0;
     if (spotlightAnother) spotlightAnother.hidden = allNotes.length < 2;
   }
@@ -334,6 +476,33 @@ if (homeList) {
   }
 
   refreshHome();
+  setNotesViewMode("slide");
+
+  if (slidePrevBtn) {
+    slidePrevBtn.addEventListener("click", function () {
+      currentDayIdx -= 1;
+      renderCurrentDaySlide();
+    });
+  }
+  if (slideNextBtn) {
+    slideNextBtn.addEventListener("click", function () {
+      currentDayIdx += 1;
+      renderCurrentDaySlide();
+    });
+  }
+  if (slideshowRoot) {
+    slideshowRoot.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") {
+        currentDayIdx -= 1;
+        renderCurrentDaySlide();
+      } else if (e.key === "ArrowRight") {
+        currentDayIdx += 1;
+        renderCurrentDaySlide();
+      }
+    });
+  }
+  if (modeSlideBtn) modeSlideBtn.addEventListener("click", function () { setNotesViewMode("slide"); });
+  if (modeGridBtn) modeGridBtn.addEventListener("click", function () { setNotesViewMode("grid"); });
 
   if (surpriseBtn) surpriseBtn.addEventListener("click", showRandomNote);
   if (spotlightAnother) spotlightAnother.addEventListener("click", showRandomNote);

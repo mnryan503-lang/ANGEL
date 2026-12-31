@@ -1681,3 +1681,212 @@ textarea:focus {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================
+   NOTES DAY-BY-DAY SLIDESHOW
+   ============================================================ */
+.notes-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.notes-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 250, 243, 0.9);
+  border: 1px solid rgba(57, 32, 74, 0.16);
+}
+
+.view-toggle-btn {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--ink-muted);
+  padding: 0.34rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+}
+
+.view-toggle-btn:hover {
+  background: var(--lavender-mist);
+  color: var(--plum-deep);
+  transform: none;
+  box-shadow: none;
+}
+
+.view-toggle-btn.is-active {
+  background: var(--ink-black);
+  color: var(--cream-paper);
+}
+
+.notes-slideshow {
+  max-width: 720px;
+  margin: 0 auto;
+  outline: none;
+}
+
+.slideshow-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.05rem;
+}
+
+.slideshow-day-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.1rem;
+}
+
+.slideshow-day-date {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+  font-weight: 700;
+  color: var(--ink-black);
+  line-height: 1.15;
+}
+
+.slideshow-counter {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--plum-mid);
+}
+
+.slideshow-nav-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cream-card);
+  border: 1.5px solid rgba(57, 32, 74, 0.25);
+  color: var(--ink-black);
+  font-size: 1.35rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.slideshow-nav-btn:hover {
+  background: var(--ink-black);
+  border-color: var(--ink-black);
+  color: var(--cream-paper);
+  transform: translateY(-2px);
+}
+
+.slideshow-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.slideshow-card {
+  position: relative;
+  background: linear-gradient(168deg, #fffdf9 0%, #f6eee3 100%);
+  border: 1.5px solid rgba(57, 32, 74, 0.18);
+  border-radius: 22px;
+  padding: 2.2rem 2rem 1.7rem;
+  box-shadow: var(--shadow-lift);
+  text-align: center;
+  animation: slide-fade-in 0.34s ease-out both;
+}
+
+.slideshow-card::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(84, 50, 107, 0.16);
+  border-radius: 15px;
+  pointer-events: none;
+}
+
+.slideshow-card-flower {
+  font-size: 1.95rem;
+  line-height: 1;
+  margin-bottom: 0.9rem;
+}
+
+.slideshow-card-text {
+  font-size: clamp(1.06rem, 2.4vw, 1.24rem);
+  line-height: 1.78;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 560px;
+  margin: 0 auto 1.2rem;
+}
+
+.slideshow-card-date {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--plum);
+  padding-top: 0.7rem;
+  border-top: 1px dashed rgba(57, 32, 74, 0.22);
+  min-width: 170px;
+}
+
+@keyframes slide-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.slideshow-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+}
+
+.slideshow-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(57, 32, 74, 0.22);
+  border: none;
+  box-shadow: none;
+}
+
+.slideshow-dot:hover {
+  background: var(--plum-mid);
+  transform: scale(1.2);
+  box-shadow: none;
+}
+
+.slideshow-dot.is-active {
+  background: var(--plum-deep);
+  width: 26px;
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 600px) {
+  .slideshow-card {
+    padding: 1.7rem 1.25rem 1.35rem;
+  }
+  .slideshow-nav-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.2rem;
+  }
+}
